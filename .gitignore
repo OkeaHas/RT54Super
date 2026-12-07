@@ -1,0 +1,11 @@
+# ── Rahasia: jangan pernah masuk git ──────────────────────────────
+# Admin secret Hasura disimpan lokal di .secrets (gaya Nhost) atau di
+# environment variable. Bukan di dalam repo.
+.secrets
+nhost/.secrets
+*.secrets
+.env
+
+# ── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.pyc

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RT 54 Super — Wireframe: Biru Grid</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#eef2f9;--card:#fff;--ink:#0f1e3d;--muted:#64748b;--line:#dbe3f0;
+    --accent:#2563eb;--accent-2:#1d4ed8;--soft:#e8effe;--ok:#059669;--warn:#d97706;--bad:#dc2626}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.45;padding:28px 16px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.top{margin-bottom:20px}
+  header.top h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  header.top p{color:var(--muted);font-size:14px;margin-top:4px}
+  h3.sec{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 4px 10px}
+  .phone{width:340px}
+  .frame{background:#f8fafd;border:1px solid var(--line);border-radius:26px;
+    box-shadow:0 14px 36px rgba(15,30,61,.10);overflow:hidden;height:670px;display:flex;flex-direction:column}
+  .top{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;padding:16px 18px 18px}
+  .top .hi{font-size:13px;opacity:.85}
+  .top .name{font-size:19px;font-weight:800;margin-top:1px}
+  .top .saldo{margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    border-radius:16px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+  .top .saldo .l{font-size:11px;opacity:.85}
+  .top .saldo .v{font-size:20px;font-weight:800;margin-top:1px}
+  .body{flex:1;overflow-y:auto;padding:14px 16px 18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;
+    display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.15s}
+  .tile:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(37,99,235,.13)}
+  .tile .ic{width:30px;height:30px;border-radius:9px;background:var(--soft);display:flex;
+    align-items:center;justify-content:center;font-size:15px}
+  .tile .t{font-size:13px;font-weight:700}
+  .tile .s{font-size:11px;color:var(--muted)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:12px}
+  .card h4{font-size:13px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .card h4 a{font-size:11px;color:var(--accent);text-decoration:none;font-weight:700}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px}
+  .row:last-child{border-bottom:0}
+  .tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.02em}
+  .tag.ok{background:#ecfdf5;color:var(--ok)}
+  .tag.warn{background:#fffbeb;color:var(--warn)}
+  .tag.bad{background:#fef2f2;color:var(--bad)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:2px}
+  .chip{flex:0 0 auto;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:6px 0 8px}
+  .nav button{flex:1;border:0;background:none;font:inherit;font-size:10px;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+  .nav button .d{width:6px;height:6px;border-radius:50%;background:#cbd5e1}
+  .nav button.on{color:var(--accent);font-weight:800}
+  .nav button.on .d{background:var(--accent);width:22px;border-radius:3px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .mini .l{font-size:10px;color:var(--muted)}
+  .mini .v{font-size:14px;font-weight:800;margin-top:2px}
+  .screen{display:none}.screen.on{display:block}
+  .btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:var(--accent);
+    color:#fff;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;margin-top:10px}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--muted)}
+  .field input,.field textarea,.field select{width:100%;padding:10px;border:1px solid var(--line);
+    border-radius:10px;font:inherit;font-size:13px;background:#fff}
+  .cmp{margin-top:38px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>RT 54 Super — Wireframe Variant B</h1>
+    <p><strong>Biru Grid</strong> · grid aksi 2 kolom, header gradien dengan saldo kas di depan. Aksi terasa cepat, cocok untuk pengguna rutin.</p>
+  </header>
+
+  <div style="display:flex;gap:22px;flex-wrap:wrap">
+    <!-- WARGA -->
+    <div class="phone">
+      <div class="frame">
+        <div class="top">
+          <div class="hi">Halo,</div>
+          <div class="name">Budi Santoso · No. 12</div>
+          <div class="saldo">
+            <div><div class="l">Saldo kas RT</div><div class="v">Rp 4.250.000</div></div>
+            <div style="text-align:right"><div class="l">Iuran Nov</div><div class="v" style="font-size:14px">LUNAS ✓</div></div>
+          </div>
+        </div>
+        <div class="body">
+          <!-- HOME -->
+          <section class="screen on" id="b-home">
+            <h3 class="sec">Aksi cepat</h3>
+            <div class="grid">
+              <div class="tile" onclick="go('b-report')"><div class="ic">🚨</div><div class="t">Lapor Masalah</div><div class="s">Lampu, got, sampah</div></div>
+              <div class="tile" onclick="go('b-dues')"><div class="ic">💰</div><div class="t">Iuran Saya</div><div class="s">Lunas / belum</div></div>
+              <div class="tile" onclick="go('b-news')"><div class="ic">📢</div><div class="t">Pengumuman</div><div class="s">3 belum dibaca</div></div>
+              <div class="tile"><div class="ic">🌙</div><div class="t">Jadwal Ronda</div><div class="s">Minggu ini</div></div>
+              <div class="tile"><div class="ic">⛺</div><div class="t">Pinjam Barang</div><div class="s">Tenda · kursi</div></div>
+              <div class="tile"><div class="ic">👤</div><div class="t">Data Saya</div><div class="s">Profil &amp; KK</div></div>
+            </div>
+            <div class="card">
+              <h4>Laporan saya <a href="#" onclick="go('b-report');return false">Lihat semua</a></h4>
+              <div class="row"><div>Lampu jalan mati</div><span class="tag warn">DIPROSES</span></div>
+              <div class="row"><div>Sampah menumpuk</div><span class="tag ok">SELESAI</span></div>
+            </div>
+            <div class="card">
+              <h4>Pengumuman terbaru <a href="#" onclick="go('b-news');return false">Semua</a></h4>
+              <div class="row"><div>Kerja bakti Minggu 24 Nov</div><span class="tag bad">PENTING</span></div>
+              <div class="row"><div>Jadwal ronda minggu ini</div><span class="tag ok">UMUM</span></div>
+            </div>
+          </section>
+
+          <!-- IURAN -->
+          <section class="screen" id="b-dues">
+            <div class="chips">
+              <div class="chip on">Pribadi</div><div class="chip">Kas RT</div><div class="chip">Pengeluaran</div>
+            </div>
+            <div class="card">
+              <h4>Status iuran saya</h4>
+              <div class="row"><div>November 2026</div><span class="tag ok">LUNAS</span></div>
+              <div class="row"><div>Oktober 2026</div><span class="tag ok">LUNAS</span></div>
+              <div class="row"><div>September 2026</div><span class="tag bad">NUNGGAK</span></div>
+            </div>
+            <h3 class="sec">Ringkasan kas</h3>
+            <div class="stat-grid">
+              <div class="mini"><div class="l">Masuk</div><div class="v" style="color:var(--ok)">1.85 jt</div></div>
+              <div class="mini"><div class="l">Keluar</div><div class="v" style="color:var(--bad)">0.62 jt</div></div>
+              <div class="mini"><div class="l">Saldo</div><div class="v">4.25 jt</div></div>
+            </div>
+            <div class="card">
+              <h4>Riwayat pengeluaran <a href="#">Detail</a></h4>
+              <div class="row"><div>Petugas sampah mingguan<div style="font-size:11px;color:var(--muted)">Kebersihan · 18 Nov</div></div><div style="font-weight:700">−150.000</div></div>
+              <div class="row"><div>Perbaikan lampu gang<div style="font-size:11px;color:var(--muted)">Keamanan · 12 Nov</div></div><div style="font-weight:700">−320.000</div></div>
+            </div>
+          </section>
+
+          <!-- LAPORAN -->
+          <section class="screen" id="b-report">
+            <div class="card">
+              <h4>Laporan baru</h4>
+              <div class="field"><label>KATEGORI</label><select><option>Lampu jalan mati</option><option>Got mampet</option><option>Sampah menumpuk</option></select></div>
+              <div class="field"><label>DESKRIPSI</label><textarea rows="3">Lampu di depan gang RT 54 nyala-mati sejak 3 hari.</textarea></div>
+              <div class="field"><label>LOKASI</label><input value="Depan rumah No. 12"></div>
+              <div class="field"><label>FOTO</label><input value="📷 ambil_foto.jpg" readonly></div>
+              <button class="btn">Kirim laporan</button>
+            </div>
+            <div class="card"><h4>Laporan saya</h4>
+              <div class="row"><div>Lampu jalan mati<div style="font-size:11px;color:var(--muted)">#L-102 · 3 hari lalu</div></div><span class="tag warn">DIPROSES</span></div>
+              <div class="row"><div>Sampah menumpuk<div style="font-size:11px;color:var(--muted)">#L-098 · 1 minggu lalu</div></div><span class="tag ok">SELESAI</span></div>
+            </div>
+          </section>
+
+          <!-- PENGUMUMAN -->
+          <section class="screen" id="b-news">
+            <div class="chips"><div class="chip on">Semua</div><div class="chip">Penting</div><div class="chip">Umum</div></div>
+            <div class="card"><h4>Kerja bakti Minggu 24 Nov</h4>
+              <div style="font-size:12.5px;color:var(--muted)">Dimulai 07.00 di pos RT. Bawa alat kebersihan masing-masing.</div>
+              <div style="margin-top:8px"><span class="tag bad">PENTING</span></div></div>
+            <div class="card"><h4>Jadwal ronda minggu ini</h4>
+              <div style="font-size:12.5px;color:var(--muted)">Grup A: No. 1–10 · Grup B: No. 11–20.</div>
+              <div style="margin-top:8px"><span class="tag ok">UMUM</span></div></div>
+            <div class="card"><h4>Iuran mulai Rp 50.000</h4>
+              <div style="font-size:12.5px;color:var(--muted)">Kesepakatan rapat RT bulan lalu.</div>
+              <div style="margin-top:8px"><span class="tag ok">UMUM</span></div></div>
+          </section>
+
+          <!-- PROFIL -->
+          <section class="screen" id="b-me">
+            <div class="card"><h4>Data saya</h4>
+              <div class="row"><div>Nama</div><div>Budi Santoso</div></div>
+              <div class="row"><div>Nomor rumah</div><div>No. 12</div></div>
+              <div class="row"><div>Nomor KK</div><div>6471 0001 2345</div></div>
+              <div class="row"><div>Kontak</div><div>0812 3456 7890</div></div>
+              <div class="row"><div>Status</div><div><span class="tag ok">TERVERIFIKASI</span></div></div>
+            </div>
+            <button class="btn ghost">Ubah profil</button>
+            <button class="btn" style="background:#dc2626" onclick="go('b-home')">Keluar</button>
+          </section>
+        </div>
+        <nav class="nav">
+          <button class="on" data-t="b-home" onclick="go('b-home')"><span class="d"></span>Beranda</button>
+          <button data-t="b-dues" onclick="go('b-dues')"><span class="d"></span>Iuran</button>
+          <button data-t="b-report" onclick="go('b-report')"><span class="d"></span>Lapor</button>
+          <button data-t="b-news" onclick="go('b-news')"><span class="d"></span>Info</button>
+          <button data-t="b-me" onclick="go('b-me')"><span class="d"></span>Profil</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="phone">
+      <div class="frame">
+        <div class="top" style="background:linear-gradient(135deg,#0f1e3d,#1e3a8a)">
+          <div class="hi">Mode Pengurus · Bendahara</div>
+          <div class="name">Kelola Iuran &amp; Kas</div>
+          <div class="saldo">
+            <div><div class="l">Terkumpul bulan ini</div><div class="v">Rp 1.850.000</div></div>
+            <div style="text-align:right"><div class="l">Kepatuhan</div><div class="v" style="font-size:14px">37/52 KK</div></div>
+          </div>
+        </div>
+        <div class="body">
+          <h3 class="sec">Catat cepat</h3>
+          <div class="grid">
+            <div class="tile"><div class="ic">💵</div><div class="t">Iuran Masuk</div><div class="s">Per KK per bulan</div></div>
+            <div class="tile"><div class="ic">🧾</div><div class="t">Pengeluaran</div><div class="s">Kas keluar</div></div>
+            <div class="tile"><div class="ic">📥</div><div class="t">Laporan Masuk</div><div class="s">4 belum diproses</div></div>
+            <div class="tile"><div class="ic">📣</div><div class="t">Buat Pengumuman</div><div class="s">Broadcast warga</div></div>
+          </div>
+          <div class="card">
+            <h4>Input pembayaran</h4>
+            <div class="field"><label>KK / NOMOR RUMAH</label><select><option>No. 12 — Budi Santoso</option><option>No. 15 — Siti Aminah</option></select></div>
+            <div class="field"><label>PERIODE</label><select><option>November 2026</option><option>Desember 2026</option></select></div>
+            <div class="field"><label>JUMLAH (RP)</label><input value="50000"></div>
+            <button class="btn">Simpan · tandai lunas</button>
+          </div>
+          <div class="card">
+            <h4>Tunggakan aktif</h4>
+            <div class="row"><div>No. 08 — Hendra W.</div><span class="tag bad">NUNGGAK</span></div>
+            <div class="row"><div>No. 21 — Rina K.</div><span class="tag warn">BELUM</span></div>
+            <div class="row"><div>No. 33 — Joko P.</div><span class="tag warn">BELUM</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp">
+    <h3>Ringkasan variant</h3>
+    <table>
+      <tr><th>Dimensi</th><th>Biru Grid</th></tr>
+      <tr><td>Kepadatan</td><td>Sedang–tinggi — grid 6 aksi</td></tr>
+      <tr><td>Kecepatan akses fitur</td><td>Tinggi (semua modul di beranda)</td></tr>
+      <tr><td>Keterbacaan warga tua</td><td>Sedang</td></tr>
+      <tr><td>Kesan</td><td>Modern, seperti aplikasi bank digital</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+  var MAP={'b-home':null,'b-dues':null,'b-report':null,'b-news':null,'b-me':null};
+  function go(id){
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+    var el=document.getElementById(id); if(el) el.classList.add('on');
+    document.querySelectorAll('.nav button').forEach(function(b){
+      if(b.dataset.t) b.classList.toggle('on', b.dataset.t===id);});
+    document.querySelectorAll('.body').forEach(function(b){b.scrollTop=0});
+  }
+  document.querySelectorAll('.chips').forEach(function(c){
+    c.addEventListener('click',function(e){
+      if(!e.target.classList.contains('chip'))return;
+      c.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});
+      e.target.classList.add('on');});
+  });
+</script>
+</body>
+</html>

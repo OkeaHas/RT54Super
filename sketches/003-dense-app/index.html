@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RT 54 Super — Wireframe: Padat Fungsional</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#141414;--muted:#737373;--line:#e4e4e2;
+    --accent:#111827;--hl:#d97706;--ok:#15803d;--bad:#b91c1c}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.4;padding:28px 16px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header.top{margin-bottom:20px}
+  header.top h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  header.top p{color:var(--muted);font-size:14px;margin-top:4px}
+  .honest{display:inline-block;font-size:11px;font-weight:700;background:#fff7ed;color:#9a3412;
+    border:1px solid #fed7aa;border-radius:999px;padding:3px 10px;margin-top:8px}
+  .frame{width:370px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;
+    overflow:hidden;height:690px;display:flex;flex-direction:column;
+    box-shadow:6px 6px 0 rgba(20,20,20,.08)}
+  .bar{background:var(--ink);color:#fff;padding:9px 14px;display:flex;justify-content:space-between;
+    align-items:center;font-size:12px;font-weight:700;letter-spacing:.02em}
+  .bar .r{opacity:.7;font-weight:500}
+  .tabs{display:flex;border-bottom:2px solid var(--ink);background:#fff;overflow-x:auto}
+  .tabs button{flex:0 0 auto;border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;
+    padding:10px 13px;cursor:pointer;color:var(--muted);border-right:1px solid var(--line);
+    text-transform:uppercase;letter-spacing:.04em}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .body{flex:1;overflow-y:auto}
+  .blk{padding:13px 14px;border-bottom:1px solid var(--line)}
+  .blk h5{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);margin-bottom:8px}
+  .kv{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px;border-bottom:1px dotted var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-weight:700;font-variant-numeric:tabular-nums}
+  table.t{width:100%;border-collapse:collapse;font-size:12px}
+  table.t th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+    padding:5px 6px;border-bottom:1.5px solid var(--ink)}
+  table.t td{padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  table.t tr:last-child td{border-bottom:0}
+  .st{font-size:10px;font-weight:800;padding:2px 6px;border:1px solid currentColor;border-radius:3px;white-space:nowrap}
+  .st.ok{color:var(--ok)}.st.warn{color:var(--hl)}.st.bad{color:var(--bad)}
+  .big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .two{display:grid;grid-template-columns:1fr 1fr}
+  .two > div{border-right:1px solid var(--line)}
+  .two > div:last-child{border-right:0}
+  .inline{display:flex;gap:8px}
+  .inline > *{flex:1}
+  input,select,textarea{width:100%;padding:8px 9px;border:1.5px solid var(--line);border-radius:3px;
+    font:inherit;font-size:12.5px;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink)}
+  .fld{margin-bottom:9px}
+  .fld label{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+  .act{display:block;width:100%;padding:11px;border:1.5px solid var(--ink);border-radius:3px;
+    background:var(--ink);color:#fff;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;
+    text-transform:uppercase;letter-spacing:.05em}
+  .act.ghost{background:#fff;color:var(--ink)}
+  .screen{display:none}.screen.on{display:block}
+  .note{font-size:11px;color:var(--muted);padding:9px 14px;background:#fafaf9;border-bottom:1px solid var(--line)}
+  .cmp{margin-top:30px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;padding:20px}
+  table.c{width:100%;border-collapse:collapse;font-size:13px}
+  table.c th,table.c td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+  table.c th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>RT 54 Super — Wireframe Variant C</h1>
+    <p><strong>Padat Fungsional</strong> · tabel &amp; angka di depan, spasi minim, gaya dokumen. Setiap layar memuat sebanyak mungkin tanpa scroll.</p>
+    <span class="honest">Tujuan: efisiensi pengurus &amp; audit kas</span>
+  </header>
+
+  <div style="display:flex;gap:26px;flex-wrap:wrap">
+    <!-- WARGA -->
+    <div class="frame">
+      <div class="bar"><span>RT 54 SUPER · WARGA</span><span class="r">No. 12 · Budi S.</span></div>
+      <div class="tabs">
+        <button class="on" data-t="c-home" onclick="go('c-home')">Ringkas</button>
+        <button data-t="c-dues" onclick="go('c-dues')">Iuran</button>
+        <button data-t="c-report" onclick="go('c-report')">Lapor</button>
+        <button data-t="c-news" onclick="go('c-news')">Info</button>
+      </div>
+      <div class="body">
+        <!-- RINGKAS -->
+        <section class="screen on" id="c-home">
+          <div class="blk two" style="padding:0">
+            <div style="padding:13px 14px"><div class="lbl">Saldo kas</div><div class="big">4.250.000</div></div>
+            <div style="padding:13px 14px"><div class="lbl">Iuran Nov</div><div class="big" style="color:var(--ok)">LUNAS</div></div>
+          </div>
+          <div class="blk">
+            <h5>Status saya</h5>
+            <div class="kv"><span class="k">Nomor rumah</span><span class="v">12</span></div>
+            <div class="kv"><span class="k">Menunggak</span><span class="v">1 bulan</span></div>
+            <div class="kv"><span class="k">Laporan aktif</span><span class="v">2</span></div>
+            <div class="kv"><span class="k">Pengumuman belum dibaca</span><span class="v">3</span></div>
+          </div>
+          <div class="blk">
+            <h5>Aktivitas terakhir</h5>
+            <table class="t">
+              <tr><th>Tanggal</th><th>Kejadian</th><th>Status</th></tr>
+              <tr><td>20 Nov</td><td>Laporan lampu mati</td><td><span class="st warn">DIPROSES</span></td></tr>
+              <tr><td>18 Nov</td><td>Kas keluar 150.000</td><td><span class="st ok">TERCATAT</span></td></tr>
+              <tr><td>05 Nov</td><td>Iuran November</td><td><span class="st ok">LUNAS</span></td></tr>
+              <tr><td>01 Nov</td><td>Pengumuman kerja bakti</td><td><span class="st bad">PENTING</span></td></tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- IURAN -->
+        <section class="screen" id="c-dues">
+          <div class="blk">
+            <h5>Iuran saya — 2026</h5>
+            <table class="t">
+              <tr><th>Bulan</th><th>Tgl bayar</th><th>Jumlah</th><th>Status</th></tr>
+              <tr><td>Nov</td><td>05 Nov</td><td>50.000</td><td><span class="st ok">LUNAS</span></td></tr>
+              <tr><td>Okt</td><td>04 Okt</td><td>50.000</td><td><span class="st ok">LUNAS</span></td></tr>
+              <tr><td>Sep</td><td>—</td><td>—</td><td><span class="st bad">NUNGGAK</span></td></tr>
+            </table>
+          </div>
+          <div class="blk">
+            <h5>Buku kas RT — November</h5>
+            <table class="t">
+              <tr><th>Tgl</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th></tr>
+              <tr><td>20</td><td>Iuran No. 15, 16, 18</td><td>150.000</td><td>—</td></tr>
+              <tr><td>18</td><td>Petugas sampah</td><td>—</td><td>150.000</td></tr>
+              <tr><td>12</td><td>Perbaikan lampu gang</td><td>—</td><td>320.000</td></tr>
+              <tr><td>05</td><td>Iuran batch 1 (34 KK)</td><td>1.700.000</td><td>—</td></tr>
+            </table>
+          </div>
+          <div class="blk">
+            <div class="kv"><span class="k">Total masuk</span><span class="v">1.850.000</span></div>
+            <div class="kv"><span class="k">Total keluar</span><span class="v">−620.000</span></div>
+            <div class="kv"><span class="k">Saldo berjalan</span><span class="v">4.250.000</span></div>
+          </div>
+        </section>
+
+        <!-- LAPOR -->
+        <section class="screen" id="c-report">
+          <div class="blk">
+            <h5>Laporan baru</h5>
+            <div class="fld"><label>Kategori</label><select><option>Lampu jalan mati</option><option>Got mampet</option><option>Sampah menumpuk</option></select></div>
+            <div class="fld"><label>Deskripsi</label><textarea rows="3">Lampu di depan gang RT 54 nyala-mati sejak 3 hari.</textarea></div>
+            <div class="inline">
+              <div class="fld"><label>Lokasi</label><input value="Depan No. 12"></div>
+              <div class="fld"><label>Foto</label><input value="📷 foto.jpg" readonly></div>
+            </div>
+            <button class="act">Kirim laporan</button>
+          </div>
+          <div class="blk">
+            <h5>Laporan saya</h5>
+            <table class="t">
+              <tr><th>ID</th><th>Masalah</th><th>Umur</th><th>Status</th></tr>
+              <tr><td>L-102</td><td>Lampu jalan mati</td><td>3 hr</td><td><span class="st warn">DIPROSES</span></td></tr>
+              <tr><td>L-098</td><td>Sampah menumpuk</td><td>7 hr</td><td><span class="st ok">SELESAI</span></td></tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- INFO -->
+        <section class="screen" id="c-news">
+          <div class="blk">
+            <h5>Pengumuman — terbaru dulu</h5>
+            <div class="kv"><span><strong>Kerja bakti Minggu 24 Nov</strong><br><span class="k" style="font-size:11px">Dimulai 07.00 di pos RT.</span></span><span class="st bad">PENTING</span></div>
+            <div class="kv"><span><strong>Jadwal ronda minggu ini</strong><br><span class="k" style="font-size:11px">Grup A: No. 1–10.</span></span><span class="st ok">UMUM</span></div>
+            <div class="kv"><span><strong>Iuran mulai Rp 50.000</strong><br><span class="k" style="font-size:11px">Kesepakatan rapat RT.</span></span><span class="st ok">UMUM</span></div>
+          </div>
+          <div class="note">Catatan: penanda "belum dibaca" di wireframe ini ditampilkan sebagai angka di header tab, bukan badge merah.</div>
+        </section>
+      </div>
+    </div>
+
+    <!-- PENGURUS -->
+    <div class="frame" style="width:400px">
+      <div class="bar"><span>RT 54 SUPER · PENGURUS</span><span class="r">Bendahara · 21:04</span></div>
+      <div class="tabs">
+        <button class="on" data-t="c-adm" onclick="go('c-adm')">Iuran</button>
+        <button data-t="c-adm2" onclick="go('c-adm2')">Laporan Masuk</button>
+      </div>
+      <div class="body">
+        <section class="screen on" id="c-adm">
+          <div class="blk two" style="padding:0">
+            <div style="padding:13px 14px"><div class="lbl">Terkumpul Nov</div><div class="big">1.850.000</div></div>
+            <div style="padding:13px 14px"><div class="lbl">Kepatuhan</div><div class="big">37/52</div></div>
+          </div>
+          <div class="blk">
+            <h5>Input pembayaran</h5>
+            <div class="inline">
+              <div class="fld"><label>KK / rumah</label><select><option>No. 12 — Budi S.</option><option>No. 15 — Siti A.</option></select></div>
+              <div class="fld"><label>Periode</label><select><option>Nov 2026</option><option>Des 2026</option></select></div>
+            </div>
+            <div class="inline">
+              <div class="fld"><label>Jumlah</label><input value="50000"></div>
+              <div class="fld"><label>Tgl bayar</label><input value="2026-11-22"></div>
+            </div>
+            <button class="act">Tandai lunas</button>
+          </div>
+          <div class="blk">
+            <h5>Tunggakan — 15 KK</h5>
+            <table class="t">
+              <tr><th>Rumah</th><th>Nama</th><th>Bulan</th><th>Status</th></tr>
+              <tr><td>08</td><td>Hendra W.</td><td>2</td><td><span class="st bad">NUNGGAK</span></td></tr>
+              <tr><td>21</td><td>Rina K.</td><td>1</td><td><span class="st warn">BELUM</span></td></tr>
+              <tr><td>33</td><td>Joko P.</td><td>1</td><td><span class="st warn">BELUM</span></td></tr>
+            </table>
+          </div>
+          <div class="blk">
+            <h5>Catat pengeluaran</h5>
+            <div class="inline">
+              <div class="fld"><label>Kategori</label><select><option>Kebersihan</option><option>Keamanan</option></select></div>
+              <div class="fld"><label>Jumlah</label><input value="150000"></div>
+            </div>
+            <div class="fld"><label>Keterangan</label><input value="Bayar petugas sampah mingguan"></div>
+            <button class="act ghost">Simpan pengeluaran</button>
+          </div>
+        </section>
+        <section class="screen" id="c-adm2">
+          <div class="blk">
+            <h5>Perlu diproses (4)</h5>
+            <table class="t">
+              <tr><th>ID</th><th>Pelapor</th><th>Kategori</th><th>Aksi</th></tr>
+              <tr><td>L-102</td><td>No. 12</td><td>Lampu mati</td><td><span class="st warn">DIPROSES</span></td></tr>
+              <tr><td>L-103</td><td>No. 08</td><td>Got mampet</td><td><span class="st bad">DILAPORKAN</span></td></tr>
+              <tr><td>L-104</td><td>No. 21</td><td>Sampah</td><td><span class="st bad">DILAPORKAN</span></td></tr>
+            </table>
+          </div>
+          <div class="blk">
+            <h5>Ubah status &amp; catatan tindak lanjut</h5>
+            <div class="fld"><label>Laporan</label><select><option>L-103 · Got mampet · No. 08</option></select></div>
+            <div class="fld"><label>Status baru</label><select><option>Diproses</option><option>Selesai</option></select></div>
+            <div class="fld"><label>Catatan pengurus</label><textarea rows="2">Sudah dihubungi petugas kebersihan, dikerjakan besok pagi.</textarea></div>
+            <button class="act">Simpan &amp; kirim notifikasi</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp">
+    <h3>Ringkasan variant</h3>
+    <table class="c">
+      <tr><th>Dimensi</th><th>Padat Fungsional</th></tr>
+      <tr><td>Kepadatan</td><td>Tinggi — tabel, tabular numerals</td></tr>
+      <tr><td>Efisiensi pengurus</td><td>Tinggi (audit kas &amp; batch input cepat)</td></tr>
+      <tr><td>Keterbacaan warga tua</td><td>Rendah–sedang (font kecil)</td></tr>
+      <tr><td>Kesan</td><td>Kaku, administratif, seperti spreadsheet yang bisa diketuk</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+  function go(id){
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+    var el=document.getElementById(id); if(el) el.classList.add('on');
+    document.querySelectorAll('.tabs button').forEach(function(b){
+      if(b.dataset.t) b.classList.toggle('on', b.dataset.t===id);});
+    document.querySelectorAll('.body').forEach(function(b){b.scrollTop=0});
+  }
+</script>
+</body>
+</html>

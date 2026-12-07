@@ -1,0 +1,243 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>RT 54 Super — pratinjau UI GovTech (IDDS)</title>
+<!--
+  Pratinjau statis. Angka heksadesimal di bawah adalah NILAI ASLI dari
+  frontend/lib/theme/app_tokens.dart (token INA Digital Design System).
+  Berkas ini hanya untuk melihat hasil re-skin tanpa `flutter run`.
+-->
+<style>
+  :root{
+    --bg:#FDFBFB; --surface:#FFFFFF; --surfaceAlt:#F2F2F2;
+    --ink:#141414; --inkSoft:#404040; --muted:#525252; --hint:#737373;
+    --line:#E5E5E5; --lineSoft:#F2F2F2; --lineStrong:#D4D4D4;
+    --accent:#0968F6; --accentDark:#0049B8; --accentDeep:#002A69; --accentSoft:#ECF3FE;
+    --ok:#288034; --okSoft:#EDFDED; --warn:#855F00; --warnSoft:#FFF9EB;
+    --bad:#D50B0B; --badSoft:#FDEDED; --info:#0049B8; --infoSoft:#ECF3FE;
+    --plain:#525252; --plainSoft:#F2F2F2; --headerBar:#FFCC14;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:24px 20px 40px;background:#EDEDED;color:var(--ink);
+    font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1{font-size:18px;margin:0 0 4px;font-weight:700}
+  .sub{font-size:13px;color:#525252;margin:0 0 20px;max-width:760px;line-height:1.5}
+  .row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .phone{
+    width:360px;background:var(--bg);border-radius:22px;overflow:hidden;
+    border:1px solid #D4D4D4;box-shadow:0 10px 30px rgba(0,0,0,.12);
+    display:flex;flex-direction:column;min-height:640px;
+  }
+  .cap{font-size:12px;font-weight:600;color:#404040;margin:0 0 8px}
+
+  /* header */
+  .hdr{
+    background:linear-gradient(135deg,#0968F6,#0049B8);
+    border-bottom:2px solid var(--headerBar);
+    padding:18px 20px 20px;color:#fff;
+  }
+  .hdr.pengurus{background:linear-gradient(135deg,#002A69,#0E192A)}
+  .greet{font-size:14px;line-height:20px;color:rgba(255,255,255,.9)}
+  .name{font-size:20px;line-height:28px;font-weight:700;margin-top:2px}
+  .saldo{margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    border-radius:12px;padding:12px 14px}
+  .saldo .l{font-size:12px;line-height:16px;letter-spacing:.5px;font-weight:600;color:rgba(255,255,255,.9)}
+  .saldo .v{font-size:28px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
+  .pillrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .glass{font-size:12px;font-weight:600;padding:5px 10px;border-radius:9999px;
+    background:rgba(255,255,255,.16);border:1.4px solid rgba(255,255,255,.28)}
+
+  /* app bar layar dalam */
+  .appbar{display:flex;align-items:center;gap:12px;background:var(--surface);
+    border-bottom:1px solid var(--line);padding:12px 16px;font-size:20px;line-height:28px;font-weight:700}
+  .appbar .ic{font-size:22px;color:var(--ink);line-height:1}
+
+  .body{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .sect{display:flex;align-items:baseline;justify-content:space-between}
+  .sect .t{font-size:18px;line-height:26px;font-weight:700}
+  .sect .a{font-size:14px;font-weight:600;color:var(--accent)}
+  .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .r+.r{border-top:1px solid var(--lineSoft)}
+  .r .n{font-size:16px;line-height:24px;font-weight:500}
+  .r .s{font-size:14px;line-height:20px;color:var(--muted)}
+  .r .amt{font-size:16px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;
+    font-weight:600;letter-spacing:.2px;padding:5px 10px;border-radius:9999px;border:1.4px solid}
+  .c-ok{color:var(--ok);background:var(--okSoft);border-color:var(--ok)}
+  .c-warn{color:var(--warn);background:var(--warnSoft);border-color:var(--warn)}
+  .c-bad{color:var(--bad);background:var(--badSoft);border-color:var(--bad)}
+  .c-info{color:var(--info);background:var(--infoSoft);border-color:var(--info)}
+  .c-plain{color:var(--plain);background:var(--plainSoft);border-color:var(--plain)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .l{font-size:12px;line-height:16px;letter-spacing:.3px;color:var(--muted)}
+  .stat .v{font-size:20px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  .tile{display:flex;align-items:center;gap:12px;background:var(--surface);
+    border:1px solid var(--line);border-radius:8px;padding:14px}
+  .tile .ic{width:36px;height:36px;border-radius:8px;background:var(--accentSoft);
+    color:var(--accent);display:grid;place-items:center;font-size:18px}
+  .tile .tt{font-size:16px;line-height:24px;font-weight:600}
+  .tile .ts{font-size:14px;line-height:20px;color:var(--muted)}
+
+  .field{background:var(--surface);border:2px solid var(--accent);border-radius:8px;
+    padding:14px;font-size:16px;color:var(--ink)}
+  .field.off{border:1px solid var(--line);color:var(--hint)}
+
+  .btn{background:var(--accent);color:#fff;border-radius:8px;height:48px;display:grid;place-items:center;
+    font-size:16px;font-weight:600}
+
+  .nav{margin-top:auto;background:var(--surface);border-top:1px solid var(--lineStrong);
+    display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px 10px}
+  .nav .it{display:grid;justify-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:var(--lineStrong)}
+  .nav .it.on{color:var(--accent);font-weight:600}
+  .nav .it .i{font-size:22px;line-height:1}
+  .note{font-size:12px;color:#525252;margin-top:24px;max-width:760px;line-height:1.6}
+  .note code{background:#fff;border:1px solid #E5E5E5;border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+
+<h1>RT 54 Super — bahasa visual GovTech (IDDS)</h1>
+<p class="sub">Semua warna, radius, dan ukuran huruf di bawah diambil dari nilai asli
+<code>lib/theme/app_tokens.dart</code> setelah re-skin. Bukan gambar desain baru — ini yang akan Anda lihat setelah
+<code>flutter run</code>.</p>
+
+<div class="row">
+  <!-- 1. WARGA -->
+  <div>
+    <p class="cap">1 · Beranda warga (header biru INAgov + baris aksen kuning 2px)</p>
+    <div class="phone">
+      <div class="hdr">
+        <div class="greet">Selamat pagi,</div>
+        <div class="name">WARGA RT54</div>
+        <div class="saldo">
+          <div class="l">SALDO KAS RT</div>
+          <div class="v">Rp 670.000</div>
+        </div>
+        <div class="pillrow">
+          <span class="glass">Iuran Juli lunas</span>
+          <span class="glass">1 laporan diproses</span>
+        </div>
+      </div>
+      <div class="body">
+        <div class="grid2">
+          <div class="stat"><div class="l">IURAN BULAN INI</div><div class="v">Rp 50.000</div></div>
+          <div class="stat"><div class="l">MENUNGGU VERIFIKASI</div><div class="v">2</div></div>
+        </div>
+        <div class="card">
+          <div class="sect"><span class="t">Tagihan iuran</span><span class="a">Lihat semua</span></div>
+          <div class="r">
+            <div><div class="n">Agustus 2026</div><div class="s">Rp 50.000 · jatuh tempo 10 Agu</div></div>
+            <span class="chip c-warn">Belum</span>
+          </div>
+          <div class="r">
+            <div><div class="n">Juli 2026</div><div class="s">Rp 50.000 · dibayar 3 Jul</div></div>
+            <span class="chip c-ok">Lunas</span>
+          </div>
+          <div class="r">
+            <div><div class="n">Juni 2026</div><div class="s">Rp 50.000 · belum dibayar</div></div>
+            <span class="chip c-bad">Nunggak</span>
+          </div>
+        </div>
+        <div class="tile">
+          <div class="ic">📣</div>
+          <div><div class="tt">Kerja bakti Minggu 8 pagi</div><div class="ts">Pengumuman · 1 hari lalu</div></div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="it on"><span class="i">⌂</span>Beranda</div>
+        <div class="it"><span class="i">₨</span>Iuran</div>
+        <div class="it"><span class="i">!</span>Laporan</div>
+        <div class="it"><span class="i">≡</span>Lainnya</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PENGURUS -->
+  <div>
+    <p class="cap">2 · Header pengurus (biru tua 700→800) — pembeda peran</p>
+    <div class="phone">
+      <div class="hdr pengurus">
+        <div class="greet">Panel pengurus,</div>
+        <div class="name">KELAPA RT54</div>
+        <div class="saldo">
+          <div class="l">SALDO KAS RT</div>
+          <div class="v">Rp 670.000</div>
+        </div>
+        <div class="pillrow">
+          <span class="glass">3 laporan baru</span>
+          <span class="glass">6 iuran menunggak</span>
+        </div>
+      </div>
+      <div class="body">
+        <div class="grid2">
+          <div class="stat"><div class="l">KAS MASUK (JUL)</div><div class="v">Rp 500.000</div></div>
+          <div class="stat"><div class="l">KAS KELUAR (JUL)</div><div class="v">Rp 180.000</div></div>
+        </div>
+        <div class="card">
+          <div class="sect"><span class="t">Perlu tindakan</span><span class="a">Semua</span></div>
+          <div class="r">
+            <div><div class="n">Lampu jalan RT 3 mati</div><div class="s">Dilaporkan WARGA · 2 jam lalu</div></div>
+            <span class="chip c-info">Dilaporkan</span>
+          </div>
+          <div class="r">
+            <div><div class="n">Saluran air Blok A tersumbat</div><div class="s">Diproses 1 hari</div></div>
+            <span class="chip c-warn">Diproses</span>
+          </div>
+          <div class="r">
+            <div><div class="n">Pos ronda bocor</div><div class="s">Selesai 5 Agu</div></div>
+            <span class="chip c-ok">Selesai</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sect"><span class="t">Ronda malam ini</span><span class="a">Jadwal</span></div>
+          <div class="r"><div><div class="n">R-01 · KELAPA RT54</div><div class="s">22.00 – 00.00</div></div>
+            <span class="chip c-plain">Terverifikasi</span></div>
+          <div class="r"><div><div class="n">A-07 · WARGA RT54</div><div class="s">00.00 – 02.00</div></div>
+            <span class="chip c-warn">Menunggu</span></div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="it on"><span class="i">⌂</span>Beranda</div>
+        <div class="it"><span class="i">₨</span>Kas</div>
+        <div class="it"><span class="i">!</span>Laporan</div>
+        <div class="it"><span class="i">≡</span>Lainnya</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. FORM -->
+  <div>
+    <p class="cap">3 · Layar dalam: AppBar + garis rambut, form fokus 2px, tombol 48px</p>
+    <div class="phone">
+      <div class="appbar"><span class="ic">←</span> Bayar iuran</div>
+      <div class="body">
+        <div class="field off">Agustus 2026 · Rp 50.000</div>
+        <div>
+          <div style="font-size:14px;line-height:20px;font-weight:500;color:#404040;margin-bottom:6px">Nominal</div>
+          <div class="field">50000</div>
+        </div>
+        <div class="tile">
+          <div class="ic">🧾</div>
+          <div><div class="tt">Unggah bukti transfer</div><div class="ts">JPG/PNG, maks 5 MB</div></div>
+        </div>
+        <div class="card" style="background:var(--accentSoft);border-color:#DCEAFE">
+          <div style="font-size:14px;line-height:20px;color:#0049B8">
+            Iuran ini akan tercatat sebagai <b>menunggu verifikasi</b> sampai
+            pengurus menyetujuinya.
+          </div>
+        </div>
+        <div class="btn" style="margin-top:auto">Kirim pembayaran</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="note">
+  <b>Aturan IDDS yang dipegang:</b> tidak ada gradasi pada tipografi (teks selalu solid) · teks dan ikon
+  memakai keluarga warna yang sama · kontras minimum WCAG 2.2 AA · target sentuh ≥ 48dp ·
+  garis rambut (<code>#E5E5E5</code>) sebagai pengganti bayangan di AppBar, kartu, dan pembatas baris.
+</p>

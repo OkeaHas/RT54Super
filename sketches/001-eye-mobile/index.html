@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RT 54 Super — Wireframe: Terang &amp; Ringan</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#10b981; --accent-soft:#ecfdf5;
+    --warn:#f59e0b; --warn-soft:#fffbeb; --danger:#ef4444;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;padding:28px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto;}
+  header.top{margin-bottom:22px}
+  header.top h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  header.top p{color:var(--muted);font-size:14px;margin-top:4px}
+  .rail{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .phone{width:340px;flex:0 0 auto}
+  .phone-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);margin:0 0 8px 4px}
+  .frame{background:var(--card);border:1px solid var(--line);border-radius:26px;
+    box-shadow:0 12px 32px rgba(15,23,42,.07);overflow:hidden;height:660px;display:flex;flex-direction:column}
+  .status{height:26px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .appbar{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+  .appbar h2{font-size:18px;font-weight:800}
+  .appbar small{color:var(--muted);font-size:12px}
+  .body{flex:1;overflow-y:auto;padding:16px 18px 18px}
+  .nav{display:flex;border-top:1px solid var(--line);background:#fff}
+  .nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font:inherit;
+    font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  .nav button .ic{width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;opacity:.75}
+  .nav button.on{color:var(--accent);font-weight:700}
+  .nav button.on .ic{background:var(--accent-soft);border-color:var(--accent);opacity:1}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .greet{font-size:15px;font-weight:700;margin-bottom:2px}
+  .greet-sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border-radius:16px;
+    border:1px solid var(--line);margin-bottom:10px;background:#fff}
+  .stat .lbl{font-size:12px;color:var(--muted)}
+  .stat .val{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-block}
+  .pill.ok{background:var(--accent-soft);color:#047857}
+  .pill.warn{background:var(--warn-soft);color:#b45309}
+  .pill.bad{background:#fef2f2;color:#b91c1c}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .row:last-child{border-bottom:0}
+  .row .t{font-weight:600}
+  .row .s{color:var(--muted);font-size:11.5px}
+  .btn{display:block;width:100%;padding:13px;border:0;border-radius:14px;background:var(--accent);
+    color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.6px solid var(--accent)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+  .field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);
+    border-radius:12px;font:inherit;font-size:13.5px;background:#fbfcfd}
+  .screen{display:none}
+  .screen.on{display:block}
+  .muted{color:var(--muted);font-size:12px}
+  .unread{border-left:4px solid var(--accent)}
+  .cmp{margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .cmp h3{font-size:16px;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>RT 54 Super — Wireframe Variant A</h1>
+    <p><strong>Terang &amp; Ringan</strong> · single-column, spasi longgar, label semua aksi. Untuk warga lintas usia.</p>
+  </header>
+
+  <div class="rail">
+    <!-- PHONE -->
+    <div class="phone">
+      <div class="phone-label">Alur Warga</div>
+      <div class="frame">
+        <div class="status"><span>9:41</span><span>RT54 · 4G ▮▮▮</span></div>
+        <div class="appbar"><h2 id="title">Masuk</h2><small id="sub">RT 54 Super</small></div>
+        <div class="body">
+
+          <!-- LOGIN -->
+          <section class="screen on" id="s-login">
+            <div class="card">
+              <div class="greet">Selamat datang 👋</div>
+              <div class="greet-sub">Masuk pakai nomor HP atau email yang sudah didaftarkan pengurus RT.</div>
+              <div class="field"><label>Nomor HP / Email</label><input value="0812 3456 7890"></div>
+              <div class="field"><label>Kata sandi</label><input type="password" value="••••••••"></div>
+              <button class="btn">Masuk</button>
+            </div>
+            <div class="muted" style="text-align:center">Belum terdaftar? Hubungi Ketua RT untuk didaftarkan.</div>
+          </section>
+
+          <!-- BERANDA -->
+          <section class="screen" id="s-home">
+            <div class="greet">Halo, Pak Budi 👋</div>
+            <div class="greet-sub">Rumah No. 12 · KK 6471 0001 2345</div>
+            <div class="stat"><div><div class="lbl">Iuran November</div><div class="val">Lunas</div></div><span class="pill ok">SUDAH BAYAR</span></div>
+            <div class="stat"><div><div class="lbl">Laporan saya</div><div class="val">2 aktif</div></div><span class="pill warn">DIPROSES</span></div>
+            <div class="stat"><div><div class="lbl">Pengumuman baru</div><div class="val">3 belum dibaca</div></div><span class="pill ok">BARU</span></div>
+            <button class="btn" onclick="go('s-report')">+ Buat laporan baru</button>
+          </section>
+
+          <!-- IURAN -->
+          <section class="screen" id="s-dues">
+            <div class="stat"><div><div class="lbl">Saldo kas RT</div><div class="val">Rp 4.250.000</div></div><span class="pill ok">SEHAT</span></div>
+            <div class="card">
+              <div style="font-weight:700;margin-bottom:8px">Riwayat iuran saya</div>
+              <div class="row"><div><div class="t">November 2026</div><div class="s">05 Nov · Rp 50.000</div></div><span class="pill ok">LUNAS</span></div>
+              <div class="row"><div><div class="t">Oktober 2026</div><div class="s">04 Okt · Rp 50.000</div></div><span class="pill ok">LUNAS</span></div>
+              <div class="row"><div><div class="t">September 2026</div><div class="s">— belum ada pembayaran</div></div><span class="pill bad">NUNGGAK</span></div>
+            </div>
+            <div class="card">
+              <div style="font-weight:700;margin-bottom:8px">Ringkasan kas (transparan)</div>
+              <div class="row"><div class="t">Pemasukan bulan ini</div><div>Rp 1.850.000</div></div>
+              <div class="row"><div class="t">Pengeluaran bulan ini</div><div>− Rp 620.000</div></div>
+              <div class="row"><div class="t">Saldo berjalan</div><div style="font-weight:800">Rp 4.250.000</div></div>
+            </div>
+          </section>
+
+          <!-- LAPORAN -->
+          <section class="screen" id="s-report">
+            <div class="card">
+              <div style="font-weight:700;margin-bottom:10px">Buat laporan masalah</div>
+              <div class="field"><label>Kategori</label><select><option>Lampu jalan mati</option><option>Got mampet</option><option>Sampah menumpuk</option><option>Lainnya</option></select></div>
+              <div class="field"><label>Deskripsi</label><textarea rows="3">Lampu di depan gang RT 54 nyala-mati sejak 3 hari.</textarea></div>
+              <div class="field"><label>Lokasi</label><input value="Depan rumah No. 12"></div>
+              <div class="field"><label>Foto</label><input value="📷 ambil_foto.jpg" readonly></div>
+              <button class="btn">Kirim laporan</button>
+            </div>
+            <div class="card">
+              <div style="font-weight:700;margin-bottom:8px">Laporan saya</div>
+              <div class="row"><div><div class="t">Lampu jalan mati</div><div class="s">3 hari lalu · #L-102</div></div><span class="pill warn">DIPROSES</span></div>
+              <div class="row"><div><div class="t">Sampah menumpuk</div><div class="s">1 minggu lalu · #L-098</div></div><span class="pill ok">SELESAI</span></div>
+            </div>
+          </section>
+
+          <!-- PENGUMUMAN -->
+          <section class="screen" id="s-news">
+            <div class="card unread">
+              <span class="pill bad">PENTING</span>
+              <div style="font-weight:700;margin-top:8px">Kerja bakti Minggu 24 Nov</div>
+              <div class="muted" style="margin-top:4px">Dimulai 07.00 di pos RT. Bawa alat kebersihan masing-masing.</div>
+            </div>
+            <div class="card unread">
+              <span class="pill ok">UMUM</span>
+              <div style="font-weight:700;margin-top:8px">Jadwal ronda minggu ini</div>
+              <div class="muted" style="margin-top:4px">Grup A: No. 1–10 · Grup B: No. 11–20.</div>
+            </div>
+            <div class="card">
+              <span class="pill ok">UMUM</span>
+              <div style="font-weight:700;margin-top:8px">Iuran mulai Rp 50.000</div>
+              <div class="muted" style="margin-top:4px">Kesepakatan rapat RT bulan lalu.</div>
+            </div>
+          </section>
+
+          <!-- PROFIL -->
+          <section class="screen" id="s-me">
+            <div class="card">
+              <div class="row"><div class="t">Nama</div><div>Budi Santoso</div></div>
+              <div class="row"><div class="t">Nomor rumah</div><div>No. 12</div></div>
+              <div class="row"><div class="t">Kontak</div><div>0812 3456 7890</div></div>
+              <div class="row"><div class="t">Kontak darurat</div><div>0813 9876 5432</div></div>
+              <div class="row"><div class="t">Status</div><div><span class="pill ok">TERVERIFIKASI</span></div></div>
+            </div>
+            <button class="btn ghost">Ubah profil</button>
+            <button class="btn" style="background:#ef4444;margin-top:10px" onclick="go('s-login')">Keluar</button>
+          </section>
+
+        </div>
+        <nav class="nav">
+          <button data-t="s-home" onclick="go('s-home')"><span class="ic"></span>Beranda</button>
+          <button data-t="s-dues" onclick="go('s-dues')"><span class="ic"></span>Iuran</button>
+          <button data-t="s-report" onclick="go('s-report')"><span class="ic"></span>Laporan</button>
+          <button data-t="s-news" onclick="go('s-news')"><span class="ic"></span>Info</button>
+          <button data-t="s-me" onclick="go('s-me')"><span class="ic"></span>Profil</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="phone">
+      <div class="phone-label">Alur Pengurus (admin)</div>
+      <div class="frame">
+        <div class="status"><span>9:41</span><span>Mode Pengurus · Bendahara</span></div>
+        <div class="appbar"><h2>Kelola Iuran</h2><small>November 2026</small></div>
+        <div class="body">
+          <div class="stat"><div><div class="lbl">Sudah bayar</div><div class="val">37 / 52 KK</div></div><span class="pill warn">71%</span></div>
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Catat pembayaran</div>
+            <div class="field"><label>Pilih KK / nomor rumah</label><select><option>No. 12 — Budi Santoso</option><option>No. 15 — Siti Aminah</option></select></div>
+            <div class="field"><label>Bulan</label><select><option>November 2026</option><option>Desember 2026</option></select></div>
+            <div class="field"><label>Jumlah (Rp)</label><input value="50000"></div>
+            <button class="btn">Simpan · tandai lunas</button>
+          </div>
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Belum bayar bulan ini</div>
+            <div class="row"><div><div class="t">No. 08 — Hendra W.</div><div class="s">Menunggak 1 bulan</div></div><span class="pill bad">NUNGGAK</span></div>
+            <div class="row"><div><div class="t">No. 21 — Rina K.</div><div class="s">Belum bayar</div></div><span class="pill warn">BELUM</span></div>
+            <div class="row"><div><div class="t">No. 33 — Joko P.</div><div class="s">Belum bayar</div></div><span class="pill warn">BELUM</span></div>
+          </div>
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">Catat pengeluaran kas</div>
+            <div class="field"><label>Kategori</label><select><option>Kebersihan</option><option>Keamanan</option><option>Sosial</option></select></div>
+            <div class="field"><label>Keterangan</label><input value="Bayar petugas sampah mingguan"></div>
+            <div class="field"><label>Jumlah (Rp)</label><input value="150000"></div>
+            <button class="btn ghost">Simpan pengeluaran</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp">
+    <h3>Ringkasan variant</h3>
+    <table>
+      <tr><th>Dimensi</th><th>Terang &amp; Ringan</th></tr>
+      <tr><td>Kepadatan</td><td>Rendah — 3 kartu per layar</td></tr>
+      <tr><td>Keterbacaan warga tua</td><td>Tinggi</td></tr>
+      <tr><td>Efisiensi pengurus</td><td>Sedang</td></tr>
+      <tr><td>Kesan</td><td>Ramah, terpercaya</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+  var T={ 's-login':['Masuk','RT 54 Super'], 's-home':['Beranda','RT 54 Super'],
+    's-dues':['Iuran &amp; Kas','Transparansi kas RT'], 's-report':['Pelaporan','Masalah lingkungan'],
+    's-news':['Pengumuman','Info resmi RT'], 's-me':['Profil','Akun saya'] };
+  function go(id){
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+    document.getElementById(id).classList.add('on');
+    document.getElementById('title').innerHTML=T[id][0];
+    document.getElementById('sub').innerHTML=T[id][1];
+    document.querySelectorAll('.nav button').forEach(function(b){
+      b.classList.toggle('on', b.dataset.t===id);});
+    document.querySelector('.body').scrollTop=0;
+  }
+  go('s-login');
+</script>
+</body>
+</html>

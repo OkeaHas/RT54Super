@@ -53,7 +53,7 @@ Project ini dikerjakan sebagai tugas akhir mata kuliah Teknologi Aplikasi Berger
 
 - Integrasi pembayaran digital (payment gateway) — pencatatan iuran dilakukan manual oleh bendahara, bukan transaksi online langsung.
 - Integrasi dengan sistem kependudukan resmi pemerintah (Dukcapil, dsb).
-- Notifikasi push real-time berbasis server (fase awal cukup in-app, bukan push notification eksternal) kecuali waktu memungkinkan.
+- Notifikasi push — fase awal cukup in-app (badge & daftar pengumuman), bukan push notification eksternal; push dipasang pada fase lanjutan lewat layanan terpisah (mis. OneSignal/FCM) setelah backend inti stabil.
 - Multi-RT/RW (aplikasi ini didesain khusus untuk satu RT: RT 54).
 
 ## 6. Modul & Fitur Detail
@@ -166,35 +166,45 @@ Project ini dikerjakan sebagai tugas akhir mata kuliah Teknologi Aplikasi Berger
 ## 8. Kebutuhan Non-Fungsional
 
 - **Usability:** UI sederhana, ikon dan label jelas, mempertimbangkan warga lintas usia dan tingkat melek digital yang beragam.
-- **Keamanan:** Data warga dan kas hanya dapat diubah oleh role yang berwenang; autentikasi wajib untuk seluruh fitur.
-- **Reliabilitas:** Data kas dan iuran tidak boleh hilang atau tidak konsisten — gunakan sumber data tunggal (backend/database), hindari penyimpanan lokal sebagai satu-satunya sumber kebenaran untuk data finansial.
+- **Keamanan:** Data warga dan kas hanya dapat diubah oleh role yang berwenang; autentikasi wajib untuk seluruh fitur. Akses ditegakkan di server lewat **izin Hasura berbasis role JWT** (custom claim `role`) berlapis **Row Level Security PostgreSQL**, bukan hanya UI.
+- **Reliabilitas:** Data kas dan iuran tidak boleh hilang atau tidak konsisten — sumber kebenaran tunggal adalah **PostgreSQL di Nhost**; cache lokal hanya untuk sesi/token, tidak pernah jadi sumber tulisan finansial.
 - **Performa:** Aplikasi tetap responsif pada perangkat low-end yang umum dipakai warga.
 - **Skalabilitas kecil:** Cukup untuk skala satu RT (puluhan–ratusan KK), tidak perlu dirancang untuk skala kota.
 
 ## 9. Arsitektur & Teknologi
 
 - **Frontend:** Flutter (Dart) — konsisten dengan stack yang sudah dikuasai (SmartKampus, AquaSense).
-- **Backend & Database:** Supabase (PostgreSQL) — mendukung autentikasi, role-based access, dan realtime subscription jika dibutuhkan untuk notifikasi status laporan.
+- **Backend & Database:** **Nhost** (<https://app.nhost.io/>) — **PostgreSQL** sebagai database utama (relasional, constraint & view untuk saldo turunan), **Hasura GraphQL** sebagai lapisan API + izin per-role, **Nhost Auth** untuk autentikasi & role, **Nhost Storage** untuk media. Region `ap-southeast-1` (Singapore) — terdekat Balikpapan.
+
+  **Keputusan: PostgreSQL + Hasura (Nhost), bukan database dokumen.** Alasan:
+  - Skema proyek ini **relasional** (iuran per KK per bulan, peminjaman per barang, kas dengan tipe masuk/keluar) — foreign key, constraint unik, dan agregat SQL mengekspresikannya langsung, tanpa denormalisasi buatan.
+  - **Saldo kas dihitung di database** (`sum(case when tipe='masuk' then jumlah else -jumlah end)`, lihat view `v_saldo_kas`) — satu sumber kebenaran, tidak ada angka saldo yang bisa diinput manual dan menyimpang dari riwayat.
+  - Constraint unik `(user_id, bulan, tahun)` pada `iuran` membuat pencatatan pembayaran idempoten via upsert — klik ganda bendahara tidak menggandakan baris.
+  - Izin ditegakkan **di dua lapis**: Hasura (role JWT) dan RLS PostgreSQL — bila satu lapis salah konfigurasi, lapis kedua tetap menahan.
+  - Satu project Nhost menyediakan Postgres + GraphQL + Auth + Storage + console SQL, jadi tak perlu merakit empat layanan terpisah.
+  - Kelemahan yang diakui: **tidak ada offline persistence bawaan** seperti Firestore. Mitigasi: aplikasi membaca data terakhir dari cache di memori saat jaringan XL Home/rumah drop, dan seluruh mutasi finansial hanya dilakukan saat online dengan konfirmasi sukses dari server.
 - **State Management:** ValueNotifier/Provider untuk state ringan (tema, sesi login), service layer terpisah untuk data iuran/laporan.
 - **Persistensi lokal:** shared\_preferences untuk preferensi ringan (tema, sesi), bukan untuk data finansial.
-- **Penyimpanan media:** Supabase Storage untuk foto laporan masalah lingkungan dan bukti pengeluaran kas.
+- **Penyimpanan media:** **Nhost Storage** (bucket `default`) untuk foto laporan masalah lingkungan dan bukti pengeluaran kas; kolom `foto`/`bukti_foto` menyimpan file id Nhost, bukan URL permanen.
 
-## 10. Model Data (Skema Ringkas)
+## 10. Model Data (Struktur Tabel PostgreSQL)
 
-- **users**: id, nama, role (warga/pengurus), nomor\_rumah, kontak, kontak\_darurat.
-- **iuran**: id, user\_id (KK), bulan, tahun, status (lunas/belum), tanggal\_bayar, jumlah.
-- **kas\_transaksi**: id, tipe (masuk/keluar), kategori, jumlah, keterangan, bukti\_foto, tanggal, dicatat\_oleh.
-- **laporan\_lingkungan**: id, user\_id (pelapor), kategori, deskripsi, foto, status, catatan\_pengurus, created\_at, updated\_at.
-- **pengumuman**: id, judul, isi, kategori, dibuat\_oleh, created\_at.
-- **jadwal\_ronda** *(tambahan)*: id, user\_id, tanggal, status\_hadir.
-- **inventaris** *(tambahan)*: id, nama\_barang, status\_ketersediaan.
-- **peminjaman** *(tambahan)*: id, inventaris\_id, user\_id, tanggal\_mulai, tanggal\_selesai, status\_persetujuan.
+Skema relasional: tiap modul satu tabel di schema `public`; relasi memakai foreign key, dan `id` bertipe `uuid` (`gen_random_uuid()`). Skema lengkap + RLS ada di [`nhost/schema.sql`](nhost/schema.sql).
+
+- **`users`** (PK = `auth.users.id`): nama, role (`warga`/`pengurus`, dijaga CHECK), nomor\_rumah, nomor\_kk, kontak, kontak\_darurat, verified (bool), created\_at. Baris profil dibuat otomatis oleh trigger saat warga mendaftar.
+- **`iuran`**: user\_id (FK users), bulan (1–12), tahun, status (`lunas`/`belum`/`menunggak`), tanggal\_bayar, jumlah, dicatat\_oleh. UNIQUE `(user_id, bulan, tahun)` → pencatatan pembayaran memakai upsert, aman dari klik ganda.
+- **`kas_transaksi`**: tipe (`masuk`/`keluar`), kategori, jumlah (>0), keterangan, bukti\_foto (file id Nhost Storage), tanggal, dicatat\_oleh. **Saldo = agregat tabel ini** (view `v_saldo_kas` / `v_saldo_kas_bulanan`), bukan kolom terpisah.
+- **`laporan\_lingkungan`**: user\_id (pelapor), kategori, deskripsi, foto (file id), lokasi, status (`dilaporkan`/`diproses`/`selesai`), catatan\_pengurus, created\_at, updated\_at (diisi trigger di server).
+- **`pengumuman`**: judul, isi, kategori (`penting`/`umum`), dibuat\_oleh, created\_at.
+- **`jadwal\_ronda`** *(tambahan)*: user\_id, tanggal, shift (`sore`/`malam`/`subuh`), status\_hadir.
+- **`inventaris`** *(tambahan)*: nama\_barang, jumlah, status\_ketersediaan (`tersedia`/`dipinjam`).
+- **`peminjaman`** *(tambahan)*: inventaris\_id (FK), user\_id (FK), tanggal\_mulai, tanggal\_selesai, status (`menunggu`/`disetujui`/`ditolak`).
 
 ## 11. Rencana Milestone
 
 **Fase UTS — Pondasi & Modul Dasar**
 
-- Setup project Flutter + Supabase.
+- Setup project Flutter + backend Nhost (PostgreSQL, Hasura, Auth, Storage).
 - Autentikasi & role (Pengurus/Warga).
 - Modul Data Warga (CRUD oleh Pengurus).
 - Modul Pelaporan Masalah Lingkungan (end-to-end: submit → status tracking).
@@ -212,7 +222,7 @@ Project ini dikerjakan sebagai tugas akhir mata kuliah Teknologi Aplikasi Berger
 
 - Modul Jadwal & Absensi Ronda.
 - Modul Peminjaman Inventaris RT.
-- Push notification eksternal.
+- Push notification eksternal (mis. OneSignal) bila fase lanjutan berjalan.
 
 ## 12. Metrik Keberhasilan
 
@@ -233,5 +243,5 @@ Project ini dikerjakan sebagai tugas akhir mata kuliah Teknologi Aplikasi Berger
 ## 14. Roadmap Lanjutan (Di Luar Scope Saat Ini)
 
 - Integrasi payment gateway untuk pembayaran iuran online.
-- Push notification berbasis server untuk pengumuman dan status laporan.
+- Push notification eksternal untuk pengumuman dan status laporan (Nhost tidak menyediakannya — pakai layanan terpisah, mis. OneSignal).
 - Perluasan ke RT/RW lain sebagai produk yang dapat direplikasi (multi-tenant).
