@@ -29,7 +29,13 @@ class AsyncBlock<T> extends StatefulWidget {
 class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
   late Future<T> _future = widget.future();
 
-  void _muatUlang() => setState(() => _future = widget.future());
+  /// Isi ulang: setState harus sinkron — mengembalikan Future dari callback
+  /// setState memicu "setState() callback argument returned a Future".
+  void _muatUlang() {
+    setState(() {
+      _future = widget.future();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -27,7 +27,15 @@ class Rt54Repository {
     Map<String, dynamic> variables = const {},
   }) async {
     final result = await _gql.query(
-      QueryOptions(document: gql(document), variables: variables),
+      QueryOptions(
+        document: gql(document),
+        variables: variables,
+        // Aplikasi ini selalu ingin data server; cache graphql_flutter hanya
+        // menyimpan hasil sementara dan justru melempar CacheMissException
+        // saat re-read gagal ("Round trip cache re-read failed").
+        fetchPolicy: FetchPolicy.networkOnly,
+        cacheRereadPolicy: CacheRereadPolicy.ignoreAll,
+      ),
     );
     if (result.hasException) {
       throw RepoException(result.exception.toString());
@@ -40,7 +48,12 @@ class Rt54Repository {
     Map<String, dynamic> variables = const {},
   }) async {
     final result = await _gql.mutate(
-      MutationOptions(document: gql(document), variables: variables),
+      MutationOptions(
+        document: gql(document),
+        variables: variables,
+        fetchPolicy: FetchPolicy.networkOnly,
+        cacheRereadPolicy: CacheRereadPolicy.ignoreAll,
+      ),
     );
     if (result.hasException) {
       throw RepoException(result.exception.toString());

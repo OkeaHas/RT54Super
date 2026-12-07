@@ -94,6 +94,19 @@ bukan metadata. Kalau layar memunculkan pesan gagal, baca pesannya: ia
 diterjemahkan `pesanRamah()` dan menunjuk bab yang tepat di
 `nhost/hasura-permissions.md`.
 
+## Perbaikan galat runtime (07 Dec 2026)
+
+Dua galat yang muncul saat uji di HP:
+
+| Gejala | Sebab | Perbaikan |
+|---|---|---|
+| `CacheMissException(Round trip cache re-read failed ...)` pada `query KeluargaSaya` → layar "Gagal memuat data" | cache `graphql_flutter`, bukan server. Query yang sama dijawab normal untuk `user` dan `pengurus` | `fetchPolicy: networkOnly` + `cacheRereadPolicy: ignoreAll` di `_run`/`_mutate` (`rt54_repository.dart`) — sekali di gerbang, bukan per layar |
+| `FlutterError (setState() callback argument returned a Future)` pada `_AsyncBlockState<KeluargaRow?>` | `setState(() => _future = widget.future())` — callback panah mengembalikan Future | ditulis ulang jadi blok `{ _future = widget.future(); }` (`widgets/async_block.dart`) |
+
+Uji regresi `test/async_block_test.dart`: gagal→"Coba lagi"→berhasil, tanpa
+exception. Sudah dibuktikan menangkap bug (versi panah → test MERAH, versi blok →
+HIJAU), `flutter analyze` bersih.
+
 ## Belum dikerjakan
 
 1. **Uji di HP** — `flutter run` (user). Belum pernah dijalankan setelah wiring.
