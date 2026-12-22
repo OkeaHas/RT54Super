@@ -1,4 +1,4 @@
-package id.rt54.super
+package id.rt54.app
 
 import io.flutter.embedding.android.FlutterActivity
 

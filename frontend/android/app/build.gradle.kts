@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "id.rt54.super"
+    namespace = "id.rt54.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "id.rt54.super"
+        applicationId = "id.rt54.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
