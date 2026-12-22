@@ -1,17 +1,34 @@
-# frontend
+# RT 54 Super — frontend (Flutter)
 
-A new Flutter project.
+Aplikasi mobile RT 54 Super. Lihat [README utama](../README.md) untuk gambaran
+proyek, fitur, dan akun demo.
 
-## Getting Started
+## Menjalankan
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Mode data diatur di `lib/services/nhost_config.dart`:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- `kNhostEnabled = true` → data live dari Nhost (butuh project aktif + login)
+- `kNhostEnabled = false` → data contoh dari `lib/data/dummy.dart`, tanpa jaringan
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Uji
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Peta kode
+
+| Berkas | Peran |
+|---|---|
+| `lib/app.dart` | gerbang sesi: masuk → aktivasi → beranda per peran |
+| `lib/services/data_gateway.dart` | SATU PINTU data untuk semua layar (`Rt54Data`) |
+| `lib/services/rt54_repository.dart` | semua query/mutasi GraphQL |
+| `lib/services/nhost_config.dart` | flag mode, subdomain, region |
+| `lib/theme/app_tokens.dart` | token IDDS (warna, radius, jarak) |
+| `lib/models/domain.dart` | model ↔ baris PostgreSQL |

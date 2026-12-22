@@ -1,4 +1,4 @@
-package com.example.frontend
+package id.rt54.super
 
 import io.flutter.embedding.android.FlutterActivity
 

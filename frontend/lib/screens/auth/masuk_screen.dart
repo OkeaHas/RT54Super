@@ -82,6 +82,12 @@ class _MasukScreenState extends State<MasukScreen> {
     if (teks.contains('unverified-user')) {
       return 'Email belum diverifikasi. Cek kotak masukmu.';
     }
+    if (teks.contains('SocketException') ||
+        teks.contains('Failed host lookup') ||
+        teks.contains('ClientException') ||
+        teks.contains('TimeoutException')) {
+      return 'Server tidak bisa dihubungi. Periksa koneksi internet lalu coba lagi.';
+    }
     return teks.length > 160 ? '${teks.substring(0, 160)}…' : teks;
   }
 

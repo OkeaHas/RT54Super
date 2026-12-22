@@ -381,9 +381,9 @@ admin) dan satu warga (WARGA RT54, rumah A-07) sebagai jalan masuk sisi warga:
 
 | Akun | Peran app | auth `default_role` | Rumah | Kode KK |
 |---|---|---|---|---|
-| `dev@rt54.id` | pengurus | pengurus | R-00 | `4XVK-6XAJ` |
-| `kelapa@rt54.id` | pengurus | pengurus | R-01 | `HWDC-8F88` |
-| `warga@rt54.id` | warga | user | A-07 | `U3PG-3XVM` |
+| `dev@rt54.id` | pengurus | pengurus | R-00 | `••••-••••` |
+| `kelapa@rt54.id` | pengurus | pengurus | R-01 | `••••-••••` |
+| `warga@rt54.id` | warga | user | A-07 | `••••-••••` |
 
 Seluruh akun `aktif` + `email_verified = true`. Kode undangan itu NYATA: kalau
 seorang warga mendaftar sendiri dari HP, ia tinggal memasukkan kode rumahnya.

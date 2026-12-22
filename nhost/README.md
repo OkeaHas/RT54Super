@@ -8,39 +8,52 @@ konsepnya: satu flag menentukan **data contoh** atau **data live**.
 
 1. Buka <https://app.nhost.io/> → **Sign In** (Google/GitHub).
 2. **Create project** → nama mis. `rt54-super`.
-3. **Region: `ap-southeast-1` (Singapore)** — terdekat Balikpapan, menggantikan
-   `asia-southeast1` yang dulu dipakai Firestore.
+3. **Region: `ap-southeast-1` (Singapore)** — terdekat Balikpapan.
 4. Catat **subdomain** project (mis. `abcdefghijklmnop`). Itu yang masuk ke
    `kSubdomain`.
 
+> Project free tier **pause otomatis setelah 7 hari tanpa aktivitas**. Kalau
+> host `<subdomain>.ap-southeast-1.nhost.run` tidak resolve (NXDOMAIN) atau
+> aplikasi gagal terhubung, buka console Nhost → **Resume project**.
+
 ## 2. Jalankan skema
 
-Nhost Console → **Database → SQL Editor** → tempel seluruh isi
-[`schema.sql`](./schema.sql) → **Run**.
+Urutan file SQL (semua idempoten, aman diulang):
 
-Skema itu idempoten (aman diulang) dan membuat:
+| # | Berkas | Isi |
+|---|---|---|
+| 1 | `schema.sql` | 8 tabel dasar (`warga`, `iuran`, `kas_transaksi`, `laporan_lingkungan`, `pengumuman`, `jadwal_ronda`, `inventaris`, `peminjaman`), 2 view saldo, trigger `trg_auth_user_profil` + `trg_laporan_updated` |
+| 2 | `migrasi-01-rename-users.sql` | rename `public.users` → `public.warga` (hanya perlu bila DB lama sudah punya `users`) |
+| 3 | `migrasi-02-keluarga.sql` | `keluarga`, `anggota`, kolom `warga.anggota_id/keluarga_id/status_akun`, `iuran.keluarga_id/dibayar_oleh`, trigger kode undangan 90 hari |
+| 4 | `migrasi-03-aktivasi.sql` | tabel `klaim`, fungsi `kode_normal()` + `proses_klaim()`, trigger `trg_klaim` |
+| 5 | `seed.sql` | data contoh demo (opsional) |
+
+Alternatif untuk DB + 3 akun demo + data contoh sekaligus:
+[`setup-bersih.sql`](./setup-bersih.sql) — buat project baru lalu jalankan
+file ini; setelahnya tetap jalankan `migrasi-02` dan `migrasi-03`.
+
+Semua objek di atas:
 
 | Tabel / objek | Isi |
 |---|---|
-| `public.users` | profil warga, PK = `auth.users.id` |
-| `public.iuran` | satu baris per (warga, bulan, tahun), unik |
+| `public.warga` | profil warga, PK = `auth.users.id` (jangan dinamai `users`: bentrok dengan `auth.users`) |
+| `public.iuran` | satu baris per KK/bulan/tahun (awalnya per `user_id`), unik |
 | `public.kas_transaksi` | sumber saldo — saldo tidak pernah diinput manual |
 | `public.laporan_lingkungan` | laporan warga + `catatan_pengurus` |
 | `public.pengumuman` | pengumuman pengurus |
 | `public.jadwal_ronda`, `public.inventaris`, `public.peminjaman` | fase UAS |
-| `v_saldo_kas`, `v_saldo_kas_bulanan` | view saldo turunan |
-| trigger `trg_auth_user_profil` | bikin baris `users` otomatis saat warga daftar |
-| trigger `trg_laporan_updated` | isi `updated_at` di server, bukan dari klien |
+| `public.keluarga`, `public.anggota`, `public.klaim` | onboarding lewat kode undangan |
+| `v_saldo_kas`, `v_saldo_kas_bulanan`, `v_jadwal_ronda` | view turunan |
 | `auth.roles` | daftar role `pengurus` (role `user` sudah bawaan Nhost) |
 
 > **Penegakan akses ada di izin Hasura, bukan RLS.** Nhost tidak punya role
 > `authenticated` (itu Supabase); Hasura terhubung sebagai role database `user`
 > yang `BYPASSRLS`, jadi policy RLS tidak akan pernah menggigit lewat jalur
-> aplikasi. Aturan siapa-boleh-apa diatur di console — lihat
+> aplikasi. Aturan siapa-boleh-apa diatur lewat `apply-metadata.py` — lihat
 > [`hasura-permissions.md`](./hasura-permissions.md) untuk matriks lengkapnya.
 
-> Nama constraint di skema **harus** persis: repository memakai
-> `iuran_user_bulan_tahun_key` (upsert pelunasan) dan `users_pkey` (simpan profil).
+> Nama constraint di skema **harus** persis: `iuran_user_bulan_tahun_key`
+> (upsert pelunasan) dan `warga_pkey` (simpan profil).
 
 ## 3. Track di Hasura + izin
 
@@ -54,7 +67,7 @@ beri role `user` (warga) izin baca — dan role `pengurus` izin tulis.
 
 Console → **SQL Editor** → tempel [`seed.sql`](./seed.sql) → Run. Bikin dulu
 1–3 akun lewat **Auth → Users → Add user** (trigger otomatis mengisi
-`public.users`), baru jalankan seed. Idempoten — aman diulang.
+`public.warga`), baru jalankan seed. Idempoten — aman diulang.
 
 ## 5. Storage
 
