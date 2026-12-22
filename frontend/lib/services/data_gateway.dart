@@ -205,6 +205,22 @@ abstract final class Rt54Data {
     );
   }
 
+  /// Catat pemasukan kas RT selain iuran (hanya pengurus).
+  static Future<void> catatPemasukan({
+    required String kategori,
+    required int jumlah,
+    String? keterangan,
+  }) async {
+    if (!live) return;
+    await _repo.catatKas(
+      tipe: 'masuk',
+      kategori: kategori,
+      jumlah: jumlah,
+      dicatatOleh: _uid,
+      keterangan: keterangan,
+    );
+  }
+
   /// Catat pengeluaran kas — hanya pengurus yang punya izin insert di Hasura.
   /// Saldo tidak diubah langsung; ia turunan riwayat (`v_saldo_kas`).
   static Future<void> catatPengeluaran({
@@ -503,10 +519,32 @@ abstract final class Rt54Data {
     );
   }
 
+  /// Ubah data rumah (nomor rumah, nama kepala, nomor KK) — hanya pengurus.
+  static Future<void> ubahRumah({
+    required String id,
+    required String nomorRumah,
+    required String namaKepala,
+    String? nomorKk,
+  }) async {
+    if (!live) return;
+    await _repo.ubahRumah(
+      id: id,
+      nomorRumah: nomorRumah,
+      namaKepala: namaKepala,
+      nomorKk: _kosongJadiNull(nomorKk),
+    );
+  }
+
   /// Terbitkan kode undangan baru untuk satu rumah (kode lama langsung mati).
   static Future<void> kodeBaru(String keluargaId) async {
     if (!live) return;
     await _repo.terbitkanKodeBaru(keluargaId);
+  }
+
+  /// Hapus satu rumah (KK) dari daftar — hanya pengurus.
+  static Future<void> hapusRumah(String keluargaId) async {
+    if (!live) return;
+    await _repo.hapusRumah(keluargaId);
   }
 
   /// Tambah satu orang (NIK) ke sebuah KK saat melengkapi data dari buku RT.
@@ -586,6 +624,49 @@ abstract final class Rt54Data {
   }) async {
     if (!live) return;
     await _repo.tandaiHadir(id: id, status: status);
+  }
+
+  static Future<List<Map<String, String>>> daftarPetugas() async {
+    if (!live) {
+      return [
+        for (final (kode, nama, rumah, _) in AppDummy.kekk)
+          {'id': 'dummy-$kode', 'nama': nama, 'rumah': '$rumah'},
+      ];
+    }
+    return _repo.daftarPetugas();
+  }
+
+  static Future<void> ubahJadwalRonda({
+    required String id,
+    required DateTime tanggal,
+    required String shift,
+    required String userId,
+  }) async {
+    if (!live) return;
+    await _repo.ubahJadwalRonda(
+      id: id,
+      tanggal: tanggal,
+      shift: shift,
+      userId: userId,
+    );
+  }
+
+  static Future<void> hapusJadwalRonda(String id) async {
+    if (!live) return;
+    await _repo.hapusJadwalRonda(id);
+  }
+
+  static Future<void> tambahJadwalRonda({
+    required DateTime tanggal,
+    required String shift,
+    required String userId,
+  }) async {
+    if (!live) return;
+    await _repo.tambahJadwalRonda(
+      tanggal: tanggal,
+      shift: shift,
+      userId: userId,
+    );
   }
 
   /// Barang inventaris RT + status ketersediaannya.

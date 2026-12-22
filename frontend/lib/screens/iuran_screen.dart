@@ -16,15 +16,31 @@ import '../widgets/status_chip.dart';
 ///
 /// Semua angka di layar ini datang dari [Rt54Data] — Nhost saat ada sesi
 /// aktif, data contoh saat belum ada. Tidak ada nilai tetap di sini.
-class IuranScreen extends StatelessWidget {
+class IuranScreen extends StatefulWidget {
   const IuranScreen({super.key});
+
+  @override
+  State<IuranScreen> createState() => _IuranScreenState();
+}
+
+class _IuranScreenState extends State<IuranScreen> {
+  int _versi = 0;
+
+  Future<void> _segarkan() async {
+    setState(() => _versi++);
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
 
   @override
   Widget build(BuildContext context) {
     final sekarang = DateTime.now();
 
-    return ListView(
-      padding: EdgeInsets.zero,
+    return RefreshIndicator(
+      onRefresh: _segarkan,
+      child: ListView(
+        key: ValueKey('iuran-$_versi'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
       children: [
         GradientHeader(
           greeting: 'Iuran & Kas',
@@ -43,6 +59,30 @@ class IuranScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (kNhostEnabled && !Rt54Data.live) const _CatatanBelumMasuk(),
+
+              const _Caption('Info transfer iuran'),
+              SectionCard(
+                title: 'Pembayaran via transfer / tunai',
+                children: [
+                  const AppListRow(
+                    title: 'Iuran wajib per rumah (KK)',
+                    subtitle: 'Rp 50.000 / bulan (daftar KK gratis)',
+                  ),
+                  const AppListRow(
+                    title: 'Transfer ke Bendahara RT 54',
+                    subtitle: 'Hubungi Ketua / Bendahara RT untuk nomor '
+                        'rekening atau bayar tunai langsung.',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Setelah bayar, kabari Bendahara lewat WhatsApp agar '
+                      'status bulan ini ditandai Lunas dan masuk ke Buku Kas.',
+                      style: AppText.bodyMuted,
+                    ),
+                  ),
+                ],
+              ),
 
               const _Caption('Tunggakan aktif'),
               AsyncBlock<List<IuranRow>>(
@@ -153,6 +193,7 @@ class IuranScreen extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

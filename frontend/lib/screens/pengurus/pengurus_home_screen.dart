@@ -11,6 +11,7 @@ import '../../widgets/async_block.dart';
 import '../../widgets/gradient_header.dart';
 import '../../widgets/mini_stat.dart';
 import '../../widgets/status_chip.dart';
+import 'data_rumah_screen.dart';
 
 /// Data yang dibutuhkan beranda pengurus, dikumpulkan sekali dalam satu
 /// pemuatan supaya seluruh angka di layar berasal dari sumber yang sama.
@@ -28,22 +29,40 @@ Future<_Beranda> _muatBeranda() async {
 }
 
 /// Beranda mode pengurus — header navy, fokus kerja bendahara/sekretaris.
-class PengurusHomeScreen extends StatelessWidget {
-  const PengurusHomeScreen({super.key});
+class PengurusHomeScreen extends StatefulWidget {
+  const PengurusHomeScreen({super.key, this.onPilihTab});
+
+  final ValueChanged<int>? onPilihTab;
+
+  @override
+  State<PengurusHomeScreen> createState() => _PengurusHomeScreenState();
+}
+
+class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
+  int _versi = 0;
+
+  Future<void> _segarkan() async {
+    setState(() => _versi++);
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
 
   @override
   Widget build(BuildContext context) {
-    return AsyncBlock<_Beranda>(
-      future: _muatBeranda,
-      builder: (context, data) {
-        final kas = data.kas;
-        final nunggak = data.kk.where((k) => k.status != 'lunas').length;
-        final lunas = data.kk.where((k) => k.status == 'lunas').length;
-        final laporanBaru =
-            data.laporan.where((l) => l.status == 'dilaporkan').length;
+    return RefreshIndicator(
+      onRefresh: _segarkan,
+      child: AsyncBlock<_Beranda>(
+        key: ValueKey('pengurus-home-$_versi'),
+        future: _muatBeranda,
+        builder: (context, data) {
+          final kas = data.kas;
+          final nunggak = data.kk.where((k) => k.status != 'lunas').length;
+          final lunas = data.kk.where((k) => k.status == 'lunas').length;
+          final laporanBaru =
+              data.laporan.where((l) => l.status == 'dilaporkan').length;
 
-        return ListView(
-          padding: EdgeInsets.zero,
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
           children: [
             GradientHeader(
               pengurus: true,
@@ -95,26 +114,34 @@ class PengurusHomeScreen extends StatelessWidget {
                     mainAxisSpacing: AppSpacing.gridGap,
                     crossAxisSpacing: AppSpacing.gridGap,
                     childAspectRatio: 1.55,
-                    children: const [
+                    children: [
                       ActionTile(
                         icon: Icons.payments_outlined,
                         title: 'Catat pembayaran',
                         subtitle: 'Per KK per bulan',
+                        onTap: () => widget.onPilihTab?.call(1),
                       ),
                       ActionTile(
                         icon: Icons.fact_check_outlined,
                         title: 'Ubah status laporan',
                         subtitle: 'Diproses / selesai',
+                        onTap: () => widget.onPilihTab?.call(2),
                       ),
                       ActionTile(
                         icon: Icons.campaign_outlined,
                         title: 'Buat pengumuman',
                         subtitle: 'Penting / umum',
+                        onTap: () => widget.onPilihTab?.call(3),
                       ),
                       ActionTile(
                         icon: Icons.people_outline,
                         title: 'Data warga',
                         subtitle: 'Kelola KK',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DataRumahScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -150,7 +177,7 @@ class PengurusHomeScreen extends StatelessWidget {
                   SectionCard(
                     title: 'Menunggu tindakan',
                     action: 'Semua',
-                    onAction: () {},
+                    onAction: () => widget.onPilihTab?.call(2),
                     children: [
                       for (final l in data.laporan.take(2))
                         AppListRow(
@@ -166,6 +193,7 @@ class PengurusHomeScreen extends StatelessWidget {
           ],
         );
       },
+      ),
     );
   }
 }

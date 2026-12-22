@@ -413,6 +413,27 @@ class Rt54Repository {
     );
   }
 
+  /// Ubah data rumah (nomor rumah, nama kepala, nomor KK) — hanya pengurus.
+  Future<void> ubahRumah({
+    required String id,
+    required String nomorRumah,
+    required String namaKepala,
+    String? nomorKk,
+  }) async {
+    await _mutate(
+      'mutation UbahRumah(\$id: uuid!, \$set: keluarga_set_input!) {'
+      ' update_keluarga_by_pk(pk_columns: {id: \$id}, _set: \$set) { id } }',
+      variables: {
+        'id': id,
+        'set': {
+          'nomor_rumah': nomorRumah,
+          'nama_kepala': namaKepala,
+          'nomor_kk': nomorKk,
+        },
+      },
+    );
+  }
+
   /// Terbitkan kode undangan baru untuk satu rumah (kode lama langsung mati).
   /// Kolom di-set NULL dan trigger database yang mengisinya.
   Future<void> terbitkanKodeBaru(String keluargaId) async {
@@ -421,6 +442,15 @@ class Rt54Repository {
       ' update_keluarga_by_pk(pk_columns: {id: \$id},'
       ' _set: {kode_undangan: null, kode_kedaluwarsa: null})'
       ' { id kode_undangan kode_kedaluwarsa } }',
+      variables: {'id': keluargaId},
+    );
+  }
+
+  /// Hapus satu rumah (KK) dari daftar — hanya pengurus yang punya izin delete.
+  Future<void> hapusRumah(String keluargaId) async {
+    await _mutate(
+      'mutation HapusRumah(\$id: uuid!) {'
+      ' delete_keluarga_by_pk(id: \$id) { id } }',
       variables: {'id': keluargaId},
     );
   }
@@ -470,6 +500,71 @@ class Rt54Repository {
       ' update_jadwal_ronda_by_pk(pk_columns: {id: \$id},'
       ' _set: {status_hadir: \$s}) { id status_hadir } }',
       variables: {'id': id, 's': status},
+    );
+  }
+
+  /// Daftar warga untuk pilihan petugas (hanya pengurus yang punya izin select semua).
+  Future<List<Map<String, String>>> daftarPetugas() async {
+    final data = await _run(
+      'query DaftarPetugas { warga(order_by: [{nomor_rumah: asc}, {nama: asc}]) {'
+      ' id nama nomor_rumah } }',
+    );
+    return [
+      for (final w in (data['warga'] as List))
+        {
+          'id': (w['id'] ?? '').toString(),
+          'nama': (w['nama'] ?? '').toString(),
+          'rumah': (w['nomor_rumah'] ?? '').toString(),
+        },
+    ];
+  }
+
+  /// Ubah jadwal ronda (tanggal, shift, petugas) — hanya pengurus.
+  Future<void> ubahJadwalRonda({
+    required String id,
+    required DateTime tanggal,
+    required String shift,
+    required String userId,
+  }) async {
+    await _mutate(
+      'mutation UbahRonda(\$id: uuid!, \$set: jadwal_ronda_set_input!) {'
+      ' update_jadwal_ronda_by_pk(pk_columns: {id: \$id}, _set: \$set) { id } }',
+      variables: {
+        'id': id,
+        'set': {
+          'tanggal': _tgl(tanggal),
+          'shift': shift,
+          'user_id': userId,
+        },
+      },
+    );
+  }
+
+  /// Hapus satu jadwal ronda — hanya pengurus.
+  Future<void> hapusJadwalRonda(String id) async {
+    await _mutate(
+      'mutation HapusRonda(\$id: uuid!) {'
+      ' delete_jadwal_ronda_by_pk(id: \$id) { id } }',
+      variables: {'id': id},
+    );
+  }
+
+  /// Tambah satu shift jadwal ronda — hanya pengurus yang punya izin insert.
+  Future<void> tambahJadwalRonda({
+    required DateTime tanggal,
+    required String shift,
+    required String userId,
+  }) async {
+    await _mutate(
+      'mutation TambahRonda(\$obj: jadwal_ronda_insert_input!) {'
+      ' insert_jadwal_ronda_one(object: \$obj) { id } }',
+      variables: {
+        'obj': {
+          'tanggal': _tgl(tanggal),
+          'shift': shift,
+          'user_id': userId,
+        },
+      },
     );
   }
 

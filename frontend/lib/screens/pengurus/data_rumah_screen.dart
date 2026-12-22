@@ -39,6 +39,116 @@ class _DataRumahScreenState extends State<DataRumahScreen> {
     );
   }
 
+  Future<void> _ubahRumah(RumahRow r) async {
+    final nomor = TextEditingController(text: r.nomorRumah);
+    final kepala = TextEditingController(text: r.namaKepala);
+    final kk = TextEditingController(text: r.nomorKk ?? '');
+
+    final simpan = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ubah data rumah'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nomor,
+                style: AppText.body,
+                decoration: const InputDecoration(labelText: 'Nomor rumah'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: kepala,
+                style: AppText.body,
+                decoration:
+                    const InputDecoration(labelText: 'Nama kepala keluarga'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: kk,
+                style: AppText.body,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Nomor KK (16 angka, boleh dikosongkan)',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+    if (simpan != true) return;
+    if (nomor.text.trim().isEmpty || kepala.text.trim().isEmpty) return;
+
+    try {
+      await Rt54Data.ubahRumah(
+        id: r.id,
+        nomorRumah: nomor.text.trim(),
+        namaKepala: kepala.text.trim(),
+        nomorKk: kk.text.trim(),
+      );
+      if (!mounted) return;
+      _muatUlang();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Data rumah diperbarui.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal: $e')));
+    }
+  }
+
+  Future<void> _hapusRumah(RumahRow r) async {
+    final label = r.nomorRumah.isEmpty ? 'rumah ini' : r.nomorRumah;
+    final ya = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus rumah?'),
+        content: Text(
+          'Data rumah $label (termasuk daftar anggota & kode undangannya) '
+          'akan dihapus permanen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bad),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (ya != true) return;
+
+    try {
+      await Rt54Data.hapusRumah(r.id);
+      if (!mounted) return;
+      _muatUlang();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Rumah $label dihapus.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal: $e')));
+    }
+  }
+
   Future<void> _kodeBaru(RumahRow r) async {
     final ya = await showDialog<bool>(
       context: context,
@@ -413,6 +523,20 @@ class _DataRumahScreenState extends State<DataRumahScreen> {
                 child: FilledButton.tonal(
                   onPressed: () => _tambahAnggota(r),
                   child: const Text('+ Anggota'),
+                ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Ubah rumah',
+                onPressed: () => _ubahRumah(r),
+                icon: const Icon(Icons.edit_outlined),
+              ),
+              IconButton(
+                tooltip: 'Hapus rumah',
+                onPressed: () => _hapusRumah(r),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.bad,
                 ),
               ),
             ],

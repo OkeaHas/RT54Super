@@ -50,6 +50,7 @@ class _RondaScreenState extends State<RondaScreen> {
               ('hadir', 'Hadir'),
               ('izin', 'Izin'),
               ('alpha', 'Tidak hadir'),
+              ('hapus', 'Hapus jadwal'),
             ])
               ListTile(
                 title: Text(label, style: AppText.rowTitle),
@@ -63,6 +64,37 @@ class _RondaScreenState extends State<RondaScreen> {
         ),
       ),
     );
+    if (pilih == 'hapus') {
+      if (!mounted) return;
+      final ya = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Hapus jadwal ronda?'),
+          content: Text('Hapus shift ${r.shift} (${r.namaPetugas})?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.bad),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Hapus'),
+            ),
+          ],
+        ),
+      );
+      if (ya != true) return;
+      try {
+        await Rt54Data.hapusJadwalRonda(r.id);
+        if (!mounted) return;
+        setState(() => _versi++);
+        _pesan('Jadwal ronda dihapus.');
+      } catch (e) {
+        if (mounted) _pesan(pesanRamah(e));
+      }
+      return;
+    }
     if (pilih == null) return;
 
     try {
@@ -79,6 +111,118 @@ class _RondaScreenState extends State<RondaScreen> {
   void _pesan(String teks) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(teks)));
+
+  Future<void> _tambahShift() async {
+    List<Map<String, String>> warga;
+    try {
+      warga = await Rt54Data.daftarPetugas();
+    } catch (e) {
+      if (mounted) _pesan('Gagal memuat daftar warga: $e');
+      return;
+    }
+    if (!mounted) return;
+    if (warga.isEmpty) {
+      _pesan('Belum ada akun warga aktif.');
+      return;
+    }
+
+    var tanggal = DateTime.now().add(const Duration(days: 1));
+    var shift = 'Malam 1 (22:00 - 01:00)';
+    var petugasId = warga.first['id'] ?? '';
+
+    final simpan = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) => AlertDialog(
+          title: const Text('Tambah jadwal ronda'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final pilih = await showDatePicker(
+                      context: ctx,
+                      initialDate: tanggal,
+                      firstDate: DateTime.now().subtract(const Duration(days: 7)),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (pilih != null) setModal(() => tanggal = pilih);
+                  },
+                  icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                  label: Text(
+                    'Tanggal: ${tanggal.day}/${tanggal.month}/${tanggal.year}',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: shift,
+                  decoration: const InputDecoration(labelText: 'Shift'),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'Malam 1 (22:00 - 01:00)',
+                      child: Text('Malam 1 (22:00 - 01:00)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Malam 2 (01:00 - 04:00)',
+                      child: Text('Malam 2 (01:00 - 04:00)'),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setModal(() => shift = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: petugasId,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Petugas'),
+                  items: [
+                    for (final w in warga)
+                      DropdownMenuItem(
+                        value: w['id'],
+                        child: Text(
+                          '${w['nama']}${(w['rumah'] ?? '').isEmpty ? '' : ' · ${w['rumah']}'}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setModal(() => petugasId = v);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (simpan != true || petugasId.isEmpty) return;
+
+    try {
+      await Rt54Data.tambahJadwalRonda(
+        tanggal: tanggal,
+        shift: shift,
+        userId: petugasId,
+      );
+      if (!mounted) return;
+      setState(() => _versi++);
+      _pesan('Jadwal ronda ditambahkan.');
+    } catch (e) {
+      if (mounted) _pesan('Gagal: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +270,14 @@ class _RondaScreenState extends State<RondaScreen> {
                     style: AppText.bodyMuted,
                   ),
                 ),
+                if (_pengurus) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _tambahShift,
+                    icon: const Icon(Icons.add_alarm_outlined, size: 18),
+                    label: const Text('Tambah jadwal ronda'),
+                  ),
+                ],
                 KeyedSubtree(
                   key: ValueKey('ronda-$_versi'),
                   child: AsyncBlock<List<RondaRow>>(

@@ -21,25 +21,36 @@ class KelolaIuranScreen extends StatefulWidget {
 }
 
 class _KelolaIuranScreenState extends State<KelolaIuranScreen> {
-  final DateTime _sekarang = DateTime.now();
+  int _bulan = DateTime.now().month;
+  int _tahun = DateTime.now().year;
   int _versi = 0;
   String _filter = 'SEMUA';
 
   final _kategoriKeluar = TextEditingController(text: 'Perbaikan lampu jalan');
   final _jumlahKeluar = TextEditingController();
+  final _kategoriMasuk = TextEditingController(text: 'Sumbangan warga');
+  final _jumlahMasuk = TextEditingController();
   bool _menyimpan = false;
 
   @override
   void dispose() {
     _kategoriKeluar.dispose();
     _jumlahKeluar.dispose();
+    _kategoriMasuk.dispose();
+    _jumlahMasuk.dispose();
     super.dispose();
   }
 
   static const _filters = ['SEMUA', 'LUNAS', 'BELUM', 'NUNGGAK'];
 
-  int get _bulan => _sekarang.month;
-  int get _tahun => _sekarang.year;
+  void _geserBulan(int delta) {
+    final baru = DateTime(_tahun, _bulan + delta, 1);
+    setState(() {
+      _bulan = baru.month;
+      _tahun = baru.year;
+      _versi++;
+    });
+  }
 
   /// Nilai kolom status PostgreSQL untuk label filter yang dipilih.
   static String _nilaiFilter(String f) => switch (f) {
@@ -106,6 +117,41 @@ class _KelolaIuranScreenState extends State<KelolaIuranScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Gagal mencatat pengeluaran: $e')));
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
+
+  Future<void> _simpanPemasukan() async {
+    final jumlah = _angka(_jumlahMasuk.text);
+    final kategori = _kategoriMasuk.text.trim();
+    if (jumlah <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Jumlah pemasukan belum diisi.')),
+      );
+      return;
+    }
+    if (kategori.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kategori pemasukan wajib diisi.')),
+      );
+      return;
+    }
+
+    setState(() => _menyimpan = true);
+    try {
+      await Rt54Data.catatPemasukan(kategori: kategori, jumlah: jumlah);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Pemasukan ${rupiah(jumlah)} dicatat.')),
+      );
+      _jumlahMasuk.clear();
+      setState(() => _versi++);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal mencatat pemasukan: $e')));
     } finally {
       if (mounted) setState(() => _menyimpan = false);
     }
@@ -228,6 +274,65 @@ class _KelolaIuranScreenState extends State<KelolaIuranScreen> {
                               ),
                             ),
                           ],
+                        ],
+                      ),
+                    ),
+
+                    const _Caption('Periode'),
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'Bulan sebelumnya',
+                          onPressed: () => _geserBulan(-1),
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        Expanded(
+                          child: Text(
+                            '${bulanPanjang(_bulan)} $_tahun',
+                            textAlign: TextAlign.center,
+                            style: AppText.rowTitle,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Bulan berikutnya',
+                          onPressed: () => _geserBulan(1),
+                          icon: const Icon(Icons.chevron_right),
+                        ),
+                      ],
+                    ),
+                    const _Caption('Catat pemasukan lain'),
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _FieldLabel('Kategori'),
+                          TextField(
+                            controller: _kategoriMasuk,
+                            enabled: !_menyimpan,
+                            decoration: const InputDecoration(
+                              hintText: 'Sumbangan warga',
+                            ),
+                          ),
+                          const _FieldLabel('Jumlah (Rp)'),
+                          TextField(
+                            controller: _jumlahMasuk,
+                            enabled: !_menyimpan,
+                            keyboardType: TextInputType.number,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontFeatures: kTabularFigures,
+                            ),
+                            decoration: const InputDecoration(
+                              hintText: '100000',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          FilledButton.tonal(
+                            onPressed: _menyimpan ? null : _simpanPemasukan,
+                            child: Text(
+                              _menyimpan ? 'Menyimpan...' : 'Simpan pemasukan',
+                            ),
+                          ),
                         ],
                       ),
                     ),

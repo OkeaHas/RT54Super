@@ -44,7 +44,7 @@ class _PengurusShellState extends State<PengurusShell> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      const PengurusHomeScreen(),
+      PengurusHomeScreen(onPilihTab: (i) => setState(() => _index = i)),
       const KelolaIuranScreen(),
       const KelolaLaporanScreen(),
       const BuatPengumumanScreen(),
